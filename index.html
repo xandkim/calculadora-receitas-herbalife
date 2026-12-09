@@ -352,6 +352,26 @@
   .sync-report b{color:var(--green)}
   .state-note{font-size:.8rem;font-weight:700;color:var(--ink-2);margin:8px 0 0}
   .state-note b{color:var(--orange)}
+  /* ---------- Compartilhar / formulários de nutrição ---------- */
+  .share-text{
+    width:100%;background:var(--field);border:1px solid var(--line);border-radius:16px;
+    padding:12px 14px;font-size:.92rem;font-weight:700;line-height:1.5;resize:vertical;outline:none;
+    font-family:inherit;color:inherit;white-space:pre-wrap;
+  }
+  .nutri-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .fld.invalid input{border-color:var(--red)}
+  .fld .err-msg{display:none;font-size:.74rem;font-weight:800;color:var(--red);margin-top:5px}
+  .fld.invalid .err-msg{display:block}
+  .ocr-bar{height:8px;border-radius:99px;background:var(--field);overflow:hidden;margin:10px 0 4px}
+  .ocr-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .25s}
+  .origin-pill{font-size:.68rem;font-weight:900;border-radius:999px;padding:3px 9px;background:var(--green-soft);color:var(--green);white-space:nowrap}
+  .taco-row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:20px;padding:13px 16px;margin-bottom:9px;
+  }
+  .taco-row .info{flex:1;min-width:0}
+  .taco-row .nm{font-weight:900;font-size:.95rem;line-height:1.25}
+  .taco-row .sb{font-size:.78rem;color:var(--ink-2);font-weight:700;margin-top:1px}
 </style>
 </head>
 <body>
@@ -447,6 +467,24 @@
       </button>
     </div>
     <p class="fab-note">Altere as quantidades e veja custo, lucro, margem, markup e PV ao vivo. “Salvar” atualiza a receita; “Salvar como nova” cria uma cópia.</p>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:1.05rem;font-weight:900;margin-bottom:4px">Simulador de vendas</h3>
+      <p class="tiny muted" style="font-weight:700;margin:0 0 14px">Projete o resultado de uma receita no seu ritmo de atendimento.</p>
+      <div class="fld">
+        <label for="simRecipe">Receita</label>
+        <select id="simRecipe"></select>
+      </div>
+      <div class="fld">
+        <label>Dias no período · <span id="simDaysVal">26</span></label>
+        <input type="range" id="simDays" min="1" max="31" step="1" value="26" />
+      </div>
+      <div class="fld">
+        <label>Quantidade por dia · <span id="simQtyVal">10</span></label>
+        <input type="range" id="simQty" min="1" max="60" step="1" value="10" />
+      </div>
+      <div class="sim-out" id="simOut"></div>
+    </div>
   </section>
 
   <!-- INSUMOS -->
@@ -471,6 +509,25 @@
       <input id="nutriSearch" type="search" placeholder="Buscar na base nutricional…" autocomplete="off" />
     </div>
     <p class="tiny muted" style="font-weight:700;margin:2px 2px 12px">Base refeita dos rótulos oficiais (planilha “Base Nutricional de Rótulos”, padrão ANVISA RDC 429, conferida em 08/12/2026) · valores por 100 g de pó seco. É esta mesma base que calcula a nutrição das receitas. Toque num item para ver a tabela completa, por 100 g e por porção.</p>
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="font-size:1.02rem;font-weight:900;margin-bottom:4px">Adicionar tabela nutricional</h3>
+      <p class="tiny muted" style="font-weight:700;margin:0 0 12px">Produto novo? Fotografe o rótulo, descreva os valores ou busque um alimento comum na TACO. Nada é salvo sem a sua confirmação.</p>
+      <div class="stack">
+        <button class="btn block" id="nutriPhotoBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+          Foto do rótulo
+        </button>
+        <button class="btn ghost block" id="nutriManualBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Descrição simples
+        </button>
+        <button class="btn ghost block" id="nutriTacoBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          Buscar na tabela TACO
+        </button>
+      </div>
+      <input type="file" id="nutriPhotoFile" accept="image/*" style="display:none" />
+    </div>
     <div id="nutriList"></div>
   </section>
 
@@ -492,24 +549,6 @@
         <p class="state-note" id="stateNote"></p>
       </div>
       <p class="tiny muted" style="font-weight:700;margin:8px 0 0">Desconto e estado mudam o custo de todos os insumos Herbalife — e de todas as receitas — na hora. O seletor discreto no topo faz a mesma troca sem sair da tela.</p>
-    </div>
-
-    <div class="card" style="margin-bottom:12px">
-      <h3 style="font-size:1.05rem;font-weight:900;margin-bottom:4px">Simulador de vendas</h3>
-      <p class="tiny muted" style="font-weight:700;margin:0 0 14px">Projete o resultado de uma receita no seu ritmo de atendimento.</p>
-      <div class="fld">
-        <label for="simRecipe">Receita</label>
-        <select id="simRecipe"></select>
-      </div>
-      <div class="fld">
-        <label>Dias no período · <span id="simDaysVal">26</span></label>
-        <input type="range" id="simDays" min="1" max="31" step="1" value="26" />
-      </div>
-      <div class="fld">
-        <label>Quantidade por dia · <span id="simQtyVal">10</span></label>
-        <input type="range" id="simQty" min="1" max="60" step="1" value="10" />
-      </div>
-      <div class="sim-out" id="simOut"></div>
     </div>
 
     <div class="card" style="margin-bottom:12px">
@@ -836,7 +875,7 @@ function go(tab){
   document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t.dataset.tab === tab); });
   $("pageTitle").textContent = TITLES[tab];
   if (tab === "receitas") renderRecipes();
-  if (tab === "calcular") renderCalc();
+  if (tab === "calcular"){ renderCalc(); renderSimControls(); }
   if (tab === "insumos") renderInsumos();
   if (tab === "nutricao") renderNutri();
   if (tab === "ajustes") renderAjustes();
@@ -879,9 +918,8 @@ function setContext(tier, st){
   if (st) S.selectedState = st;
   syncContextUI();
   if (ui.tab === "receitas") renderRecipes();
-  if (ui.tab === "calcular") renderCalcTotals();
+  if (ui.tab === "calcular"){ renderCalcTotals(); renderSim(); }
   if (ui.tab === "insumos") renderInsumos();
-  if (ui.tab === "ajustes") renderSim();
 }
 $("tierSelect").addEventListener("change", function(){ setContext(this.value, null); toast("Desconto de " + this.value + "% aplicado a todos os custos"); });
 $("stateSelect").addEventListener("change", function(){
@@ -954,15 +992,25 @@ function openDetail(id){
     '<tr class="total"><td>Total</td><td></td><td class="num money">' + fmtBRL(c.cost) + '</td><td class="num">' + fmtNum(c.pv) + '</td></tr>' +
     "</tbody></table></div>" +
     '<div class="calc-actions">' +
+      '<button class="btn green" id="detailShare">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>' +
+        'Compartilhar</button>' +
+      '<button class="btn" id="detailCalc">Editar no Calcular</button>' +
+    '</div>' +
+    '<div class="calc-actions">' +
       '<button class="btn ghost" id="detailNutri">Ver nutrição</button>' +
-      '<button class="btn" id="detailCalc">Abrir no Calcular</button>' +
-    '</div>';
+      '<button class="btn ghost" id="detailDup">Duplicar</button>' +
+    '</div>' +
+    '<button class="btn ghost block" id="detailDelete" style="margin-top:10px;color:var(--red)">Excluir receita</button>';
   $("receitasHome").style.display = "none";
   $("receitaDetail").style.display = "block";
   window.scrollTo({top:0});
   $("detailBack").addEventListener("click", closeDetail);
   $("detailNutri").addEventListener("click", function(){ showNutrition(r); });
   $("detailCalc").addEventListener("click", function(){ loadCalc(r.id); go("calcular"); });
+  $("detailShare").addEventListener("click", function(){ shareRecipe(r); });
+  $("detailDup").addEventListener("click", function(){ duplicateRecipe(r.id); });
+  $("detailDelete").addEventListener("click", function(){ confirmDeleteRecipe(r); });
 }
 function closeDetail(){
   ui.detailRecipeId = null;
@@ -976,6 +1024,88 @@ $("newRecipeBtn").addEventListener("click", function(){
   go("calcular");
   toast("Receita criada — monte os ingredientes e salve");
 });
+
+/* ================= Ações da receita: duplicar, excluir, compartilhar ================= */
+function duplicateRecipe(id){
+  var src = null; S.recipes.forEach(function(x){ if (x.id===id) src=x; });
+  if (!src) return;
+  var copy = JSON.parse(JSON.stringify(src));
+  copy.id = uid("rec");
+  copy.name = src.name + " (cópia)";
+  delete copy.sheetName;
+  S.recipes.push(copy);
+  toast("Receita duplicada: " + copy.name);
+  openDetail(copy.id);
+}
+function confirmDeleteRecipe(r){
+  openSheet("Excluir receita",
+    '<p style="font-weight:700;margin:4px 0 6px">Excluir <b>' + esc(r.name) + '</b>?</p>' +
+    '<p class="tiny muted" style="font-weight:700;margin:0 0 16px">A receita sai da lista, do Calcular e do simulador de vendas. Esta ação não pode ser desfeita — se quiser guardar, baixe um backup em Ajustes antes.</p>' +
+    '<button class="btn block" id="delConfirm" style="background:var(--red)">Excluir receita</button>' +
+    '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Cancelar</button>');
+  $("delConfirm").addEventListener("click", function(){
+    S.recipes = S.recipes.filter(function(x){ return x.id !== r.id; });
+    if (ui.calc && ui.calc.recipeId === r.id){
+      ui.calc = null;
+      if (S.recipes.length) loadCalc(S.recipes[0].id);
+    }
+    closeSheet(); closeDetail(); renderRecipes();
+    toast("Receita excluída: " + r.name);
+  });
+}
+function recipeShareText(r){
+  var c = recipeCalc(r);
+  var est = estimateNutrition(r);
+  var y = Math.max(1, Number(r.yield)||1);
+  var lines = [];
+  lines.push("🥤 *" + r.name + "*");
+  lines.push("🏷️ " + recipeCategoryName(r) + " · rende " + y + " " + (r.portionUnit || "porção") + (y > 1 ? "s" : ""));
+  lines.push("");
+  lines.push("🧾 *Ingredientes*");
+  c.lines.forEach(function(l){
+    lines.push("• " + l.ing.name + " — " + fmtQty(l.ing.qty) + (l.item ? " × " + l.item.unit : "") + " · " + fmtBRL(l.lineCost));
+  });
+  lines.push("");
+  lines.push("💰 *Custo:* " + fmtBRL(c.cost));
+  lines.push("🏷️ *Preço de venda:* " + fmtBRL(c.sale));
+  lines.push("📈 *Lucro:* " + fmtBRL(c.profit) + " (margem " + fmtNum(c.margin,1) + "%)");
+  lines.push("📦 *PV:* " + fmtNum(c.pv) + " pontos de volume");
+  var nut = [];
+  nut.push(fmtNum(est.perPortion.kcal,0) + " kcal");
+  if ((est.perPortion.protein||0) > 0.05) nut.push(fmtNum(est.perPortion.protein) + " g de proteína");
+  if ((est.perPortion.carbs||0) > 0.05) nut.push(fmtNum(est.perPortion.carbs) + " g de carboidratos");
+  if ((est.perPortion.caffeine||0) > 0.05) nut.push(fmtNum(est.perPortion.caffeine,1) + " mg de cafeína");
+  lines.push("🔥 *Nutrição por porção:* " + nut.join(" · ") + (est.partial ? " (estimativa parcial)" : ""));
+  lines.push("");
+  lines.push("📍 Hype Point Club · Av. Paulista, 1159 — cj. 201 · 8h às 15h");
+  var tags = ["#HypePoint", "#Herbalife", "#ReceitasHype"];
+  if (/bebida|hype/i.test(recipeCategoryName(r)) || /hype drink/i.test(r.name)) tags.splice(1, 0, "#HypeDrink");
+  lines.push(tags.join(" "));
+  return lines.join("\n");
+}
+function shareRecipe(r){
+  var text = recipeShareText(r);
+  var waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
+  var canShare = typeof navigator !== "undefined" && !!navigator.share;
+  openSheet("Compartilhar receita",
+    '<p class="tiny muted" style="font-weight:700;margin:0 0 10px">Texto pronto para o WhatsApp, com ingredientes, custo, lucro, nutrição e tags. Confira antes de enviar:</p>' +
+    '<textarea class="share-text" id="shareText" readonly rows="14">' + esc(text) + '</textarea>' +
+    '<a class="btn green block" style="margin-top:12px" href="' + waUrl + '" target="_blank" rel="noopener">Enviar no WhatsApp</a>' +
+    (canShare ? '<button class="btn block" id="shareNative" style="margin-top:10px">Compartilhar…</button>' : "") +
+    '<button class="btn ghost block" id="shareCopy" style="margin-top:10px">Copiar texto</button>');
+  if (canShare){
+    $("shareNative").addEventListener("click", function(){
+      navigator.share({ title: r.name, text: text }).catch(function(){});
+    });
+  }
+  $("shareCopy").addEventListener("click", function(){
+    var ta = $("shareText");
+    var done = function(){ toast("Texto copiado — cole no WhatsApp"); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ ta.focus(); ta.select(); document.execCommand("copy"); done(); });
+    } else { ta.focus(); ta.select(); document.execCommand("copy"); done(); }
+  });
+}
 
 /* ================= Nutrição sheet ================= */
 var NUTRI_LABELS = [
@@ -1321,8 +1451,9 @@ function renderNutri(){
   if (!list.length){ $("nutriList").innerHTML = '<div class="empty">Nenhum item encontrado na base.</div>'; return; }
   $("nutriList").innerHTML = list.map(function(n){
     var caff = (Number(n.values.caffeine) || 0) * (Number(n.portion) || 0) / 100;
+    var origin = n.origin ? '<span class="origin-pill">' + esc({foto:"Foto do rótulo", manual:"Manual", taco:"TACO"}[n.origin] || n.origin) + "</span>" : "";
     return '<button class="nutri-row" data-nutri="' + esc(n.id) + '"><span class="info"><span class="nm">' + esc(n.name) + '</span>' +
-      '<span class="sb" style="display:block">Porção de ' + fmtNum(n.portion, n.portion % 1 ? 1 : 0) + " " + esc(n.unit) + (n.measure ? " · " + esc(n.measure) : "") + " · " + fmtNum(n.values.protein) + ' g proteína/100 g' + (caff > 0 ? " · " + fmtNum(caff, 0) + " mg cafeína/porção" : "") + '</span></span>' +
+      '<span class="sb" style="display:block">Porção de ' + fmtNum(n.portion, n.portion % 1 ? 1 : 0) + " " + esc(n.unit) + (n.measure ? " · " + esc(n.measure) : "") + " · " + fmtNum(n.values.protein) + ' g proteína/100 g' + (caff > 0 ? " · " + fmtNum(caff, 0) + " mg cafeína/porção" : "") + '</span></span>' + origin +
       '<span class="nutri-badge"><span class="v">' + fmtNum(n.values.kcal,0) + '</span><span class="k" style="display:block">KCAL/100G</span></span></button>';
   }).join("");
   $("nutriList").querySelectorAll("[data-nutri]").forEach(function(btn){
@@ -1341,6 +1472,7 @@ function showNutriDetail(id){
   }).join("");
   openSheet(n.name,
     '<p class="tiny muted" style="font-weight:700;margin:0 0 4px">Valores por 100 ' + esc(n.unit) + " · porção de referência: " + fmtNum(n.portion, n.portion % 1 ? 1 : 0) + " " + esc(n.unit) + (n.measure ? " (" + esc(n.measure) + ")" : "") + "</p>" +
+    (n.source ? '<p class="tiny muted" style="font-weight:700;margin:0 0 4px">Origem: ' + esc(n.source) + "</p>" : "") +
     (n.flavors ? '<p class="tiny muted" style="font-weight:700;margin:0 0 4px">Sabores: ' + esc(n.flavors) + "</p>" : "") +
     (n.allergens ? '<div class="warn-banner"><b>Alergênicos:</b> ' + esc(n.allergens) + "</div>" : "") +
     '<table class="rows nutri-table"><thead><tr><th>Nutriente</th><th class="num">Por 100 ' + esc(n.unit) + '</th><th class="num">Por porção</th></tr></thead><tbody>' + rows + "</tbody></table>" +
@@ -1348,12 +1480,284 @@ function showNutriDetail(id){
     '<button class="btn ghost block" style="margin-top:14px" onclick="closeSheet()">Fechar</button>');
 }
 
+/* ================= Adicionar tabela nutricional (foto · manual · TACO) ================= */
+/* Valores de referência da TACO — Tabela Brasileira de Composição de Alimentos
+   (UNICAMP, 4ª edição), por 100 g, só para alimentos comuns. Entram no
+   formulário editável: nada é salvo sem o usuário conferir e confirmar. */
+var TACO_DB = [
+  { name:"Leite de vaca integral (líquido)", portion:200, measure:"1 copo", values:{ kcal:61, protein:3.0, carbs:4.8, fat:3.2, fiber:0 } },
+  { name:"Leite de vaca semidesnatado (líquido)", portion:200, measure:"1 copo", values:{ kcal:45, protein:3.0, carbs:4.8, fat:1.6, fiber:0 } },
+  { name:"Leite de vaca desnatado (líquido)", portion:200, measure:"1 copo", values:{ kcal:35, protein:3.4, carbs:5.0, fat:0.5, fiber:0 } },
+  { name:"Leite em pó integral", portion:26, measure:"2 colheres de sopa", values:{ kcal:497, protein:25.4, carbs:39.2, fat:26.9, fiber:0 } },
+  { name:"Leite em pó desnatado", portion:20, measure:"2 colheres de sopa", values:{ kcal:362, protein:34.7, carbs:52.7, fat:0.9, fiber:0 } },
+  { name:"Leite condensado", portion:20, measure:"1 colher de sopa", values:{ kcal:313, protein:7.7, carbs:57.0, fat:6.7, fiber:0 } },
+  { name:"Iogurte natural integral", portion:170, measure:"1 pote", values:{ kcal:51, protein:4.1, carbs:1.9, fat:3.0, fiber:0 } },
+  { name:"Queijo muçarela", portion:30, measure:"1 fatia", values:{ kcal:330, protein:22.6, carbs:3.0, fat:25.2, fiber:0 } },
+  { name:"Queijo minas frescal", portion:30, measure:"1 fatia", values:{ kcal:264, protein:17.4, carbs:3.2, fat:20.2, fiber:0 } },
+  { name:"Ovo de galinha cru (inteiro)", portion:50, measure:"1 ovo", values:{ kcal:143, protein:13.0, carbs:1.6, fat:8.9, fiber:0 } },
+  { name:"Ovo de galinha cozido", portion:50, measure:"1 ovo", values:{ kcal:146, protein:13.3, carbs:0.6, fat:9.5, fiber:0 } },
+  { name:"Aveia em flocos", portion:30, measure:"2 colheres de sopa", values:{ kcal:394, protein:13.9, carbs:66.6, fat:8.5, fiber:9.1 } },
+  { name:"Banana nanica", portion:100, measure:"1 unidade média", values:{ kcal:92, protein:1.4, carbs:23.8, fat:0.1, fiber:1.9 } },
+  { name:"Banana prata", portion:100, measure:"1 unidade média", values:{ kcal:98, protein:1.3, carbs:26.0, fat:0.1, fiber:2.0 } },
+  { name:"Morango", portion:100, measure:"8 unidades", values:{ kcal:30, protein:0.9, carbs:6.8, fat:0.3, fiber:1.7 } },
+  { name:"Abacate", portion:100, measure:"1/2 unidade", values:{ kcal:96, protein:1.2, carbs:6.0, fat:8.4, fiber:6.3 } },
+  { name:"Maçã Fuji", portion:130, measure:"1 unidade", values:{ kcal:56, protein:0.3, carbs:15.2, fat:0, fiber:1.3 } },
+  { name:"Mamão papaia", portion:140, measure:"1/2 unidade", values:{ kcal:40, protein:0.5, carbs:10.4, fat:0.1, fiber:1.8 } },
+  { name:"Laranja pera", portion:130, measure:"1 unidade", values:{ kcal:37, protein:1.0, carbs:8.9, fat:0.1, fiber:0.8 } },
+  { name:"Abacaxi pérola", portion:100, measure:"1 fatia", values:{ kcal:48, protein:0.9, carbs:12.3, fat:0.1, fiber:1.0 } },
+  { name:"Maracujá (polpa)", portion:100, measure:"2 unidades", values:{ kcal:68, protein:2.0, carbs:12.3, fat:2.1, fiber:1.1 } },
+  { name:"Melancia", portion:100, measure:"1 fatia", values:{ kcal:33, protein:0.9, carbs:8.1, fat:0, fiber:0.1 } },
+  { name:"Manga", portion:100, measure:"1/2 unidade", values:{ kcal:64, protein:0.4, carbs:16.7, fat:0.3, fiber:1.6 } },
+  { name:"Uva Itália", portion:100, measure:"1 cacho pequeno", values:{ kcal:53, protein:0.7, carbs:13.6, fat:0.2, fiber:0.9 } },
+  { name:"Pera Williams", portion:110, measure:"1 unidade", values:{ kcal:53, protein:0.6, carbs:14.0, fat:0.2, fiber:3.0 } },
+  { name:"Kiwi", portion:75, measure:"1 unidade", values:{ kcal:51, protein:1.3, carbs:11.5, fat:0.6, fiber:2.7 } },
+  { name:"Goiaba vermelha", portion:100, measure:"1 unidade", values:{ kcal:54, protein:1.1, carbs:13.0, fat:0.4, fiber:6.2 } },
+  { name:"Limão tahiti", portion:100, measure:"2 unidades (suco)", values:{ kcal:32, protein:0.9, carbs:11.1, fat:0.1, fiber:1.2 } },
+  { name:"Tangerina poncã", portion:100, measure:"1 unidade", values:{ kcal:38, protein:0.8, carbs:9.6, fat:0.1, fiber:0.9 } },
+  { name:"Água de coco", portion:200, measure:"1 copo", values:{ kcal:22, protein:0, carbs:5.3, fat:0, fiber:0.1 } },
+  { name:"Mel de abelhas", portion:20, measure:"1 colher de sopa", values:{ kcal:309, protein:0, carbs:84.0, fat:0, fiber:0 } },
+  { name:"Açaí (polpa congelada, sem açúcar)", portion:100, measure:"1 polpa", values:{ kcal:58, protein:0.8, carbs:6.2, fat:3.9, fiber:2.6 } },
+  { name:"Amendoim torrado", portion:30, measure:"2 colheres de sopa", values:{ kcal:606, protein:22.5, carbs:18.7, fat:54.0, fiber:7.8 } },
+  { name:"Castanha de caju torrada", portion:30, measure:"1 porção pequena", values:{ kcal:570, protein:18.5, carbs:29.1, fat:46.3, fiber:3.7 } },
+  { name:"Linhaça (semente)", portion:10, measure:"1 colher de sopa", values:{ kcal:495, protein:14.1, carbs:43.3, fat:32.3, fiber:33.5 } },
+  { name:"Arroz branco cozido", portion:100, measure:"4 colheres de sopa", values:{ kcal:128, protein:2.5, carbs:28.1, fat:0.2, fiber:1.6 } },
+  { name:"Feijão carioca cozido", portion:100, measure:"1 concha média", values:{ kcal:76, protein:4.8, carbs:13.6, fat:0.5, fiber:8.5 } },
+  { name:"Frango (peito grelhado, sem pele)", portion:100, measure:"1 filé médio", values:{ kcal:159, protein:32.0, carbs:0, fat:3.2, fiber:0 } },
+  { name:"Batata-doce cozida", portion:100, measure:"1 unidade pequena", values:{ kcal:77, protein:0.6, carbs:18.4, fat:0.1, fiber:2.2 } },
+  { name:"Mandioca cozida", portion:100, measure:"1 pedaço", values:{ kcal:125, protein:0.6, carbs:30.1, fat:0.3, fiber:1.6 } },
+  { name:"Pão francês", portion:50, measure:"1 unidade", values:{ kcal:300, protein:8.0, carbs:58.6, fat:3.1, fiber:2.3 } },
+  { name:"Açúcar refinado", portion:5, measure:"1 colher de chá", values:{ kcal:387, protein:0, carbs:99.5, fat:0, fiber:0 } },
+  { name:"Azeite de oliva", portion:10, measure:"1 colher de sopa", values:{ kcal:884, protein:0, carbs:0, fat:100, fiber:0 } }
+];
+var NUTRI_FORM_FIELDS = [
+  ["kcal","Valor energético","kcal",0,900],["protein","Proteínas","g",0,100],["carbs","Carboidratos","g",0,100],
+  ["sugars","Açúcares totais","g",0,100],["addedSugars","Açúcares adicionados","g",0,100],["fat","Gorduras totais","g",0,100],
+  ["fiber","Fibras","g",0,100],["sodium","Sódio","mg",0,40000],["caffeine","Cafeína","mg",0,6000]
+];
+var NUTRI_ORIGIN_LABEL = { foto:"Foto do rótulo (OCR, confirmado por você)", manual:"Descrição manual", taco:"TACO — Tabela Brasileira de Composição de Alimentos (referência)" };
+function nutriForm(prefill, opts){
+  opts = opts || {};
+  prefill = prefill || {};
+  var pv = prefill.values || {};
+  var fieldHtml = NUTRI_FORM_FIELDS.map(function(F){
+    var v = pv[F[0]];
+    return '<div class="fld" data-nfld="' + F[0] + '"><label>' + F[1] + " (" + F[2] + " / 100 g)</label>" +
+      '<input type="number" inputmode="decimal" step="any" min="0" id="nf_' + F[0] + '" value="' + (v == null ? "" : v) + '">' +
+      '<span class="err-msg">Fora da faixa esperada por 100 g (' + F[3] + "–" + F[4] + " " + F[2] + ") — confira o valor.</span></div>";
+  }).join("");
+  openSheet(opts.origin === "foto" ? "Confirmar tabela do rótulo" : "Nova tabela nutricional",
+    (opts.photoUrl ? '<img src="' + opts.photoUrl + '" alt="Foto do rótulo enviada" style="width:100%;border-radius:16px;margin-bottom:12px">' : "") +
+    '<p class="tiny muted" style="font-weight:700;margin:0 0 14px">' + esc(opts.intro || "Preencha os valores por 100 g, como estão no rótulo. Só entra na base quando você salvar.") + "</p>" +
+    '<div class="fld"><label>Nome do produto ou alimento</label><input type="text" id="nfName" value="' + esc(prefill.name || "") + '" placeholder="Ex.: Shake de Baunilha — pote 550 g"></div>' +
+    '<div class="nutri-form-grid">' +
+      '<div class="fld"><label>Porção de referência</label><input type="number" inputmode="decimal" step="any" min="0" id="nfPortion" value="' + (prefill.portion == null ? "" : prefill.portion) + '"></div>' +
+      '<div class="fld"><label>Unidade</label><select id="nfUnit"><option value="g"' + (prefill.unit === "ml" ? "" : " selected") + '>g (gramas)</option><option value="ml"' + (prefill.unit === "ml" ? " selected" : "") + '>ml</option></select></div>' +
+    '</div>' +
+    '<div class="fld"><label>Medida da porção (opcional)</label><input type="text" id="nfMeasure" value="' + esc(prefill.measure || "") + '" placeholder="Ex.: 2 colheres de sopa · 1 sachê"></div>' +
+    '<div class="nutri-form-grid">' + fieldHtml + "</div>" +
+    '<div class="divider"></div>' +
+    '<div class="fld"><label>Usar nas receitas — peso de 1 medida (g, opcional)</label><input type="number" inputmode="decimal" step="any" min="0" id="nfGrams" placeholder="Ex.: 1 colher = 10 g">' +
+    '<span class="tiny muted" style="font-weight:700;display:block;margin-top:5px">Preenchendo, a calculadora cria também o insumo (preço R$ 0,00 — ajuste depois em Insumos) e liga a nutrição dele a esta tabela.</span></div>' +
+    '<button class="btn block" id="nfSave" style="margin-top:6px">Salvar na base nutricional</button>' +
+    '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Cancelar</button>');
+  $("nfSave").addEventListener("click", function(){
+    var name = $("nfName").value.trim();
+    if (!name){ toast("Dê um nome ao item antes de salvar"); $("nfName").focus(); return; }
+    var values = {}, bad = null;
+    NUTRI_FORM_FIELDS.forEach(function(F){
+      var raw = $("nf_" + F[0]).value;
+      var n = raw === "" ? 0 : parseFloat(String(raw).replace(",", "."));
+      if (isNaN(n)) n = 0;
+      values[F[0]] = Math.round(n * 100) / 100;
+      var wrap = document.querySelector('[data-nfld="' + F[0] + '"]');
+      var out = n < F[3] || n > F[4];
+      if (wrap) wrap.classList.toggle("invalid", out);
+      if (out && !bad) bad = F[1];
+    });
+    ["saturated","trans","calcium"].forEach(function(k){ values[k] = 0; });
+    if (bad){ toast("Confira o campo " + bad + " — valor fora da faixa por 100 g"); return; }
+    var item = {
+      id: uid("ING"), name: name, unit: $("nfUnit").value,
+      portion: parseFloat($("nfPortion").value) || 100,
+      measure: $("nfMeasure").value.trim(), flavors: "", allergens: "", notes: "",
+      values: values, origin: opts.origin || "manual",
+      source: NUTRI_ORIGIN_LABEL[opts.origin || "manual"] + " · adicionado em " + new Date().toLocaleDateString("pt-BR")
+    };
+    S.nutritionBase.push(item);
+    var grams = parseFloat($("nfGrams").value) || 0;
+    var linked = null;
+    if (grams > 0){
+      var flat = { cost50:0, cost42:0, cost35:0, cost25:0, suggested:0 };
+      linked = { id: uid("item"), name: name, category: "insumo", ingredientCategoryId: "insumo",
+        unit: item.measure || "Medida", measures: 1, pvs: 0, sku: "", cost: 0,
+        cost50: 0, cost42: 0, cost35: 0, cost25: 0, suggested: 0,
+        sp: JSON.parse(JSON.stringify(flat)), ba: JSON.parse(JSON.stringify(flat)) };
+      S.bd.push(linked);
+      NUTRI_MAP[linked.id] = [item.id, grams];
+    }
+    closeSheet(); renderNutri();
+    toast(linked ? "Tabela salva e insumo criado — ajuste o preço em Insumos" : "Tabela salva na base nutricional");
+  });
+}
+function openTacoSheet(){
+  openSheet("Tabela TACO",
+    '<p class="tiny muted" style="font-weight:700;margin:0 0 10px">Alimentos comuns da Tabela Brasileira de Composição de Alimentos (valores de referência por 100 g). Toque num alimento para conferir e salvar — a TACO não substitui o rótulo de produtos Herbalife.</p>' +
+    '<div class="pick-sticky"><div class="searchbar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>' +
+    '<input id="tacoSearch" type="search" placeholder="Buscar alimento…" autocomplete="off"></div></div><div id="tacoList"></div>');
+  var renderTaco = function(q){
+    var items = smartFilter(TACO_DB, q, function(t){ return t.name; });
+    $("tacoList").innerHTML = items.length ? items.map(function(t, i){
+      return '<button class="taco-row" data-taco="' + esc(t.name) + '"><span class="info"><span class="nm">' + esc(t.name) + '</span>' +
+        '<span class="sb" style="display:block">' + fmtNum(t.values.kcal,0) + " kcal · " + fmtNum(t.values.protein) + " g proteína · " + fmtNum(t.values.carbs) + " g carboidratos / 100 g</span></span>" +
+        '<span class="origin-pill">TACO</span></button>';
+    }).join("") : '<div class="empty">Nenhum alimento encontrado.<br><span class="tiny">Use “Descrição simples” para cadastrar com os valores do seu produto.</span></div>';
+    $("tacoList").querySelectorAll("[data-taco]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var t = null; TACO_DB.forEach(function(x){ if (x.name === b.dataset.taco) t = x; });
+        if (t) nutriForm({ name: t.name, portion: t.portion, measure: t.measure, unit: "g", values: JSON.parse(JSON.stringify(t.values)) },
+          { origin: "taco", intro: "Valores de referência da TACO por 100 g. Ajuste se o seu produto for diferente e salve." });
+      });
+    });
+  };
+  renderTaco("");
+  $("tacoSearch").addEventListener("input", function(){ renderTaco(this.value); });
+}
+/* ---- OCR do rótulo (no aparelho, com confirmação) ---- */
+function loadTesseract(){
+  return new Promise(function(resolve, reject){
+    if (window.Tesseract) return resolve();
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js";
+    s.onload = function(){ resolve(); };
+    s.onerror = function(){ reject(new Error("cdn")); };
+    document.head.appendChild(s);
+  });
+}
+function parsePtNum(s){
+  if (s == null) return null;
+  var n = parseFloat(String(s).replace(/\./g, "").replace(",", "."));
+  return isNaN(n) ? null : n;
+}
+function numsInLine(line){
+  var m = String(line).match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g);
+  return m ? m.map(parsePtNum).filter(function(n){ return n != null; }) : [];
+}
+function parseLabelText(text){
+  var out = { values: {} };
+  var pm = /por[çc][aã]o\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*(g|ml)/i.exec(text);
+  if (pm){ out.portion = parsePtNum(pm[1]); out.unit = pm[2].toLowerCase(); }
+  var has100 = /(?:^|\D)100\s*(g|ml)\b/i.test(text);
+  var lines = String(text).split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+  var pats = [
+    ["kcal", /valor energ|energ[ée]tico|\bkcal\b/i],
+    ["addedSugars", /a[çc][úu]cares?\s+adicionados/i],
+    ["sugars", /a[çc][úu]cares?\s+(totais|total)/i],
+    ["protein", /prote[íi]nas?/i],
+    ["carbs", /carboidratos?/i],
+    ["fat", /gorduras?\s+totais?/i],
+    ["fiber", /fibras?(\s+alimentar)?/i],
+    ["sodium", /s[óo]dio/i]
+  ];
+  pats.forEach(function(P){
+    for (var i = 0; i < lines.length; i++){
+      if (!P[1].test(lines[i])) continue;
+      var nums = numsInLine(lines[i]);
+      if (P[0] === "kcal"){
+        var km = /(\d+(?:[.,]\d+)?)\s*kcal/i.exec(lines[i]);
+        if (km) nums = [parsePtNum(km[1])];
+      }
+      if (!nums.length) continue;
+      var v = nums[0];
+      if (!has100 && out.portion > 0) v = v * 100 / out.portion;
+      out.values[P[0]] = Math.round(v * 100) / 100;
+      break;
+    }
+  });
+  var cm = /(\d+(?:[.,]\d+)?)\s*mg\s*de\s*cafe[íi]na/i.exec(text) || /cafe[íi]na[^0-9]{0,40}?(\d+(?:[.,]\d+)?)\s*mg/i.exec(text);
+  if (cm){
+    var cv = parsePtNum(cm[1]);
+    if (cv != null){
+      if (out.portion > 0) cv = cv * 100 / out.portion;
+      out.values.caffeine = Math.round(cv * 100) / 100;
+    }
+  }
+  return out;
+}
+function runLabelOCR(file){
+  var photoUrl = URL.createObjectURL(file);
+  openSheet("Lendo o rótulo",
+    '<img src="' + photoUrl + '" alt="Foto do rótulo enviada" style="width:100%;border-radius:16px;margin-bottom:6px">' +
+    '<p class="tiny muted" style="font-weight:700;margin:6px 0 0" id="ocrStatus">Preparando a leitura…</p>' +
+    '<div class="ocr-bar"><i id="ocrBarFill"></i></div>' +
+    '<p class="tiny muted" style="font-weight:700;margin:0">A leitura acontece no seu aparelho — a foto não é enviada a nenhum servidor. Depois você confere cada valor antes de salvar.</p>');
+  var setStatus = function(t, p){
+    var st = $("ocrStatus"); if (st) st.textContent = t;
+    var bar = $("ocrBarFill"); if (bar && p != null) bar.style.width = Math.round(p * 100) + "%";
+  };
+  var fail = function(msg){
+    openSheet("Não consegui ler a foto",
+      '<img src="' + photoUrl + '" alt="Foto do rótulo enviada" style="width:100%;border-radius:16px;margin-bottom:12px">' +
+      '<p style="font-weight:700;margin:0 0 6px">' + esc(msg) + '</p>' +
+      '<p class="tiny muted" style="font-weight:700;margin:0 0 14px">Sem problema: dá para digitar os valores do rótulo na descrição simples — leva menos de um minuto e entra na base do mesmo jeito.</p>' +
+      '<button class="btn block" id="ocrManualBtn">Preencher pela descrição simples</button>' +
+      '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Cancelar</button>');
+    $("ocrManualBtn").addEventListener("click", function(){
+      nutriForm({}, { origin: "foto", photoUrl: photoUrl, intro: "Digite os valores por 100 g exatamente como estão no rótulo da foto." });
+    });
+  };
+  var doRecognize = function(source){
+    return loadTesseract().then(function(){
+      return window.Tesseract.recognize(source, "por", {
+        logger: function(m){
+          if (m.status === "recognizing text") setStatus("Lendo a tabela nutricional… " + Math.round((m.progress || 0) * 100) + "%", m.progress);
+          else if (m.status) setStatus("Preparando a leitura…", null);
+        }
+      });
+    });
+  };
+  var img = new Image();
+  img.onload = function(){
+    var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+    if (scale >= 1){ doRecognize(file).then(finish).catch(function(){ fail("A leitura automática não respondeu neste aparelho."); }); return; }
+    try {
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob(function(blob){ doRecognize(blob || file).then(finish).catch(function(){ fail("A leitura automática não respondeu neste aparelho."); }); }, "image/jpeg", 0.85);
+    } catch(e){ doRecognize(file).then(finish).catch(function(){ fail("A leitura automática não respondeu neste aparelho."); }); }
+  };
+  img.onerror = function(){ fail("Não consegui abrir essa imagem."); };
+  function finish(result){
+    var text = (result && result.data && result.data.text) || "";
+    if (!text.trim()){ fail("A foto não trouxe texto legível — tente uma foto mais de frente, sem reflexo."); return; }
+    var parsed = parseLabelText(text);
+    nutriForm({ portion: parsed.portion, unit: parsed.unit || "g", values: parsed.values },
+      { origin: "foto", photoUrl: photoUrl, intro: "Li estes valores da foto. Confira cada um contra o rótulo — leitura automática pode trocar vírgula e ponto — corrija o que precisar e salve. Os valores são por 100 g." });
+  }
+  img.src = photoUrl;
+}
+$("nutriPhotoBtn").addEventListener("click", function(){ $("nutriPhotoFile").click(); });
+$("nutriPhotoFile").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if (file) runLabelOCR(file);
+});
+$("nutriManualBtn").addEventListener("click", function(){ nutriForm({}, { origin: "manual" }); });
+$("nutriTacoBtn").addEventListener("click", openTacoSheet);
+
 /* ================= Ajustes ================= */
 function renderAjustes(){
   syncContextUI();
+}
+/* ================= Simulador de vendas (aba Calcular) ================= */
+function renderSimControls(){
   var sel = $("simRecipe");
+  if (!sel) return;
+  var prev = sel.value;
   sel.innerHTML = S.recipes.map(function(r){ return '<option value="' + esc(r.id) + '">' + esc(r.name) + "</option>"; }).join("");
-  if (S.recipes.length) sel.value = S.recipes[0].id;
+  var exists = S.recipes.some(function(r){ return r.id === prev; });
+  if (exists) sel.value = prev;
+  else if (S.recipes.length) sel.value = S.recipes[0].id;
   $("simDays").value = S.simDays; $("simQty").value = S.simDailyQty;
   $("simDaysVal").textContent = S.simDays; $("simQtyVal").textContent = S.simDailyQty;
   renderSim();
@@ -1669,9 +2073,8 @@ if (syncBtnEl) syncBtnEl.addEventListener("click", syncHerbasis);
 function refreshAfterDataChange(){
   syncContextUI();
   if (ui.tab === "receitas") renderRecipes();
-  if (ui.tab === "calcular") renderCalc();
+  if (ui.tab === "calcular"){ renderCalc(); renderSimControls(); }
   if (ui.tab === "insumos") renderInsumos();
-  if (ui.tab === "ajustes") renderSim();
 }
 $("priceFile").addEventListener("change", function(){
   var file = this.files && this.files[0];

@@ -7,6 +7,9 @@ Calculadora de receitas, custos, lucro, margem, markup e PV dos produtos do Hype
 - **78 insumos** (Herbalife / Mercado / Embalagens), preços por faixa de desconto (25%, 35%, 42%, 50%) e por estado (27 UFs, tabelas sincronizadas do HerbaSis)
 - **Nutrição** refeita a partir dos rótulos oficiais (planilha "Base Nutricional de Rótulos", padrão ANVISA RDC 429)
 - **Sincronização com o HerbaSis** em um clique, pela tabela de fracionados (https://herbasis.com.br/tabela_fracionados/)
+- **Simulador de vendas** na aba Calcular (vendas/dia, dias, lucro, receita e PV projetados)
+- **Nutrição:** adicione tabelas por foto do rótulo (OCR com confirmação), descrição simples ou consulta à tabela TACO
+- **Receitas editáveis:** editar, duplicar, excluir e compartilhar no WhatsApp já formatado
 - **PWA instalável** (ícone: calculadora com as três folhas, laranja #ff5406 / verde #00b33f)
 
 ## Arquivos
